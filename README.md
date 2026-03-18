@@ -86,17 +86,21 @@ Database is SQLite and persists at:
 - `GET /api/ussd/step/:step`
 - `GET /api/transactions`
 
-## Deploy (Netlify + Railway)
+## Deploy (Frontend on Netlify + Backend on Render)
 
-### 1) Deploy backend to Railway
+### 1) Deploy backend to Render
 
-- Create a new Railway project from this repo.
-- Set service **Root Directory** to `backend`.
-- Railway reads `backend/railway.toml` and runs `npm start`.
-- Add variables:
-	- `PORT` = `4000` (or leave Railway default)
-	- `DB_PATH` = `/data/farmlink.db` (recommended with Railway volume)
-- Attach a Railway volume mounted at `/data` for persistent DB storage.
+- Create a new Render Blueprint from this repo, or create a Web Service manually.
+- If manual settings:
+	- **Root Directory**: `backend`
+	- **Build Command**: `npm install`
+	- **Start Command**: `npm start`
+	- **Health Check Path**: `/health`
+- Add environment variable:
+	- `DB_PATH=/var/data/farmlink.db`
+- Attach a persistent disk:
+	- Mount path: `/var/data`
+- Optional one-click setup file is included: `render.yaml`.
 
 ### 2) Deploy frontend to Netlify
 
@@ -105,9 +109,9 @@ Database is SQLite and persists at:
 	- build command: `npm run netlify-build`
 	- publish directory: `dist-web-check`
 - Add environment variable in Netlify:
-	- `EXPO_PUBLIC_API_BASE_URL` = your Railway backend URL (for example `https://your-app.up.railway.app`)
+	- `EXPO_PUBLIC_API_BASE_URL` = your Render backend URL (for example `https://toolsharing-backend.onrender.com`)
 
 ### 3) Verify
 
-- Frontend should call `${EXPO_PUBLIC_API_BASE_URL}/api/*`.
-- Backend health check should return: `/health`.
+- Backend health check: `https://<render-backend-domain>/health`
+- Frontend should call `${EXPO_PUBLIC_API_BASE_URL}/api/*` successfully.
