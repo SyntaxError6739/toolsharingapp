@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "SeedShare",
+    "slug": "seedshare-mobile",
+    "version": "1.0.0",
+    "sdkVersion": "54.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "platforms": ["android", "ios", "web"]
+  }
+}
