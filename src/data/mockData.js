@@ -37,10 +37,15 @@ export const ussdFlow = [
 export const navItems = [
   { id: 'home', icon: '⌂', label: 'Home' },
   { id: 'listings', icon: '⌕', label: 'Browse' },
+  { id: 'seeker-dashboard', icon: '🧭', label: 'Seeker' },
+  { id: 'farmer-dashboard', icon: '🌾', label: 'Farmer' },
+  { id: 'smart-matching', icon: '◎', label: 'Smart Match' },
+  { id: 'logistics', icon: '🚚', label: 'Logistics' },
+  { id: 'admin-dashboard', icon: '🛡', label: 'Admin' },
   { id: 'mylistings', icon: '☰', label: 'My Listings' },
   { id: 'booking', icon: '⬚', label: 'Bookings' },
   { id: 'chama', icon: '⚉', label: 'Chamas' },
   { id: 'loans', icon: '＄', label: 'Loans' },
   { id: 'training', icon: '▷', label: 'Training' },
-  { id: 'profile', icon: '⊙', label: 'Profile' },
+  { id: 'login', icon: '⇥', label: 'Login' },
 ];

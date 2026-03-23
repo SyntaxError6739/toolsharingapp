@@ -2,6 +2,8 @@ export const users = [
   {
     id: 99,
     fullName: 'FarmLink Admin',
+    username: 'admin',
+    password: 'admin123',
     phone: '254745362181',
     county: 'Nairobi',
     role: 'admin',
@@ -13,13 +15,28 @@ export const users = [
   {
     id: 1,
     fullName: 'Grace Wanjiku',
+    username: 'farmer1',
+    password: 'farmer123',
     phone: '254722000000',
     county: 'Nakuru',
-    role: 'user',
+    role: 'farmer',
     trialDaysLeft: 2,
     registrationPaid: false,
     rating: 4.8,
     reviews: 41,
+  },
+  {
+    id: 2,
+    fullName: 'David Ochieng',
+    username: 'seeker1',
+    password: 'seeker123',
+    phone: '254700000222',
+    county: 'Kisumu',
+    role: 'seeker',
+    trialDaysLeft: 30,
+    registrationPaid: false,
+    rating: 4.5,
+    reviews: 6,
   },
 ];
 

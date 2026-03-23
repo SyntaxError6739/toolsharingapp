@@ -1,91 +1,117 @@
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ImageBackground, ScrollView, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { appStyles as styles } from '../styles/appStyles';
 
-export default function AuthScreen({ onSignIn, onSignUp, onCreateAccount }) {
-  const [authMode, setAuthMode] = useState('signin');
-  const [fullName, setFullName] = useState('');
+const PASTURE_IMAGE_URL =
+  'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80';
+
+export default function AuthScreen({ onSignIn, authUser, onAuthSuccess, onLogout, onGoToRegister }) {
+  const { width } = useWindowDimensions();
+  const isWide = width >= 920;
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
-  const showRegistrationFields = authMode === 'signup' || authMode === 'create';
-
-  const submitAuth = () => {
-    let result;
-    if (authMode === 'signin') {
-      result = onSignIn({ username, password });
-    } else if (authMode === 'signup') {
-      result = onSignUp({ fullName, username, password });
-    } else {
-      result = onCreateAccount({ fullName, username, password });
-    }
+  const submitAuth = async () => {
+    const result = await onSignIn({ username, password });
     setFeedback(result);
     if (result?.ok) {
       setPassword('');
+      if (typeof onAuthSuccess === 'function') {
+        onAuthSuccess(result?.user);
+      }
     }
   };
 
-  return (
-    <View style={styles.authGateContainer}>
-      <View style={styles.authGateCard}>
-        <Text style={styles.authGateTitle}>SeedShare Login</Text>
-        <Text style={styles.authGateSubtitle}>Authenticate with username and password to continue.</Text>
+  if (authUser) {
+    return (
+      <View style={styles.authSplitContainer}>
+        <View style={styles.authSplitCard}>
+          <View style={styles.authFormPane}>
+            <Text style={styles.authGateTitle}>You are already logged in</Text>
+            <Text style={styles.authGateSubtitle}>Signed in as {authUser.fullName} ({authUser.role}).</Text>
 
-        <View style={styles.authModeRow}>
-          {[
-            { id: 'signin', label: 'Sign In' },
-            { id: 'signup', label: 'Sign Up' },
-            { id: 'create', label: 'Create Account' },
-          ].map((mode) => (
-            <TouchableOpacity
-              key={mode.id}
-              style={[styles.authModeButton, authMode === mode.id ? styles.authModeButtonActive : null]}
-              onPress={() => setAuthMode(mode.id)}
-            >
-              <Text style={[styles.authModeText, authMode === mode.id ? styles.authModeTextActive : null]}>{mode.label}</Text>
+            <TouchableOpacity style={styles.btnPrimary} onPress={onAuthSuccess}>
+              <Text style={styles.btnPrimaryText}>Go to Dashboard</Text>
             </TouchableOpacity>
-          ))}
+
+            <TouchableOpacity style={styles.btnOutline} onPress={onLogout}>
+              <Text style={styles.btnOutlineText}>Log Out</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ImageBackground source={{ uri: PASTURE_IMAGE_URL }} style={styles.authRightPane} imageStyle={styles.authImageStyle} resizeMode='cover'>
+            <View style={styles.authImageOverlay}>
+              <Text style={styles.authVisualBadge}>FarmLink</Text>
+              <Text style={styles.authImageTitle}>Greener Pastures, Better Harvests</Text>
+              <Text style={styles.authImageText}>Find trusted tools, quality seeds, and farm services near you.</Text>
+            </View>
+          </ImageBackground>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.authSplitContainer}>
+      <View style={[styles.authSplitCard, isWide ? styles.authSplitRow : styles.authSplitStack]}>
+        <View style={styles.authFormPane}>
+          <ScrollView contentContainerStyle={styles.authFormWrap} scrollEnabled keyboardShouldPersistTaps='handled'>
+            <View style={styles.authFormStack}>
+              <Text style={styles.authGateTitle}>FarmLink Login</Text>
+              <Text style={styles.authGateSubtitle}>Authenticate with username and password to continue.</Text>
+
+              <Text style={styles.authFieldLabel}>Username</Text>
+              <TextInput
+                style={styles.input}
+                value={username}
+                onChangeText={setUsername}
+                placeholder='Enter username'
+                autoCapitalize='none'
+                placeholderTextColor='#5a7a57'
+              />
+
+              <Text style={styles.authFieldLabel}>Password</Text>
+              <View style={styles.passwordInputWrap}>
+                <TextInput
+                  style={styles.passwordInput}
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder='Enter password'
+                  placeholderTextColor='#5a7a57'
+                  secureTextEntry={!showPassword}
+                />
+                <TouchableOpacity style={styles.passwordToggle} onPress={() => setShowPassword((prev) => !prev)}>
+                  <Text style={styles.passwordToggleText}>{showPassword ? '🙈 Hide' : '👁 Show'}</Text>
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity style={styles.btnPrimary} onPress={submitAuth}>
+                <Text style={styles.btnPrimaryText}>Sign In</Text>
+              </TouchableOpacity>
+
+              {feedback ? (
+                <Text style={[styles.authFeedback, feedback.ok ? styles.authSuccess : styles.authError]}>{feedback.message}</Text>
+              ) : null}
+
+              <View style={styles.authInlineLinkRow}>
+                <Text style={styles.authInlineText}>Do not have account? </Text>
+                <TouchableOpacity onPress={onGoToRegister}>
+                  <Text style={styles.authLinkText}>Register</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
         </View>
 
-        {showRegistrationFields ? (
-          <TextInput
-            style={styles.input}
-            value={fullName}
-            onChangeText={setFullName}
-            placeholder='Full name'
-            placeholderTextColor='#5a7a57'
-          />
-        ) : null}
-
-        <TextInput
-          style={styles.input}
-          value={username}
-          onChangeText={setUsername}
-          placeholder='Username'
-          autoCapitalize='none'
-          placeholderTextColor='#5a7a57'
-        />
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder='Password'
-          placeholderTextColor='#5a7a57'
-          secureTextEntry
-        />
-
-        <TouchableOpacity style={styles.btnPrimary} onPress={submitAuth}>
-          <Text style={styles.btnPrimaryText}>
-            {authMode === 'signin' ? 'Sign In' : authMode === 'signup' ? 'Sign Up' : 'Create Account'}
-          </Text>
-        </TouchableOpacity>
-
-        {feedback ? (
-          <Text style={[styles.authFeedback, feedback.ok ? styles.authSuccess : styles.authError]}>{feedback.message}</Text>
-        ) : null}
-
-        <Text style={styles.subText}>Demo login: username `grace`, password `seed123`</Text>
+        <ImageBackground source={{ uri: PASTURE_IMAGE_URL }} style={styles.authRightPane} imageStyle={styles.authImageStyle} resizeMode='cover'>
+          <View style={styles.authImageOverlay}>
+            <Text style={styles.authVisualBadge}>FarmLink</Text>
+            <Text style={styles.authImageTitle}>Grow Smarter Together</Text>
+            <Text style={styles.authImageText}>Access farm tools, trusted services, and community-powered opportunities from one place.</Text>
+          </View>
+        </ImageBackground>
       </View>
     </View>
   );

@@ -5,14 +5,18 @@ import { appStyles as styles } from '../styles/appStyles';
 export default function AuthModal({ visible, onClose, onSignIn, onCreateAccount }) {
   const [authMode, setAuthMode] = useState('login');
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [county, setCounty] = useState('');
+  const [role, setRole] = useState('seeker');
   const [feedback, setFeedback] = useState(null);
 
   const reset = () => {
     setFullName('');
-    setPhone('');
+    setUsername('');
+    setPassword('');
     setCounty('');
+    setRole('seeker');
     setFeedback(null);
   };
 
@@ -29,9 +33,9 @@ export default function AuthModal({ visible, onClose, onSignIn, onCreateAccount 
   const submitAuth = async () => {
     let result;
     if (authMode === 'login') {
-      result = await onSignIn({ phone });
+      result = await onSignIn({ username, password });
     } else {
-      result = await onCreateAccount({ fullName, phone, county });
+      result = await onCreateAccount({ fullName, username, password, county, role });
     }
     setFeedback(result);
     if (result?.ok) {
@@ -88,21 +92,50 @@ export default function AuthModal({ visible, onClose, onSignIn, onCreateAccount 
 
           <TextInput
             style={styles.input}
-            value={phone}
-            onChangeText={setPhone}
-            placeholder='Phone (e.g. 0722 000 000)'
-            keyboardType='phone-pad'
+            value={username}
+            onChangeText={setUsername}
+            placeholder='Username (e.g. farmer1)'
+            autoCapitalize='none'
+            autoCorrect={false}
+            placeholderTextColor='#5a7a57'
+          />
+
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder='Password'
+            secureTextEntry
             placeholderTextColor='#5a7a57'
           />
 
           {authMode === 'create' ? (
-            <TextInput
-              style={styles.input}
-              value={county}
-              onChangeText={setCounty}
-              placeholder='County (optional)'
-              placeholderTextColor='#5a7a57'
-            />
+            <>
+              <TextInput
+                style={styles.input}
+                value={county}
+                onChangeText={setCounty}
+                placeholder='County (optional)'
+                placeholderTextColor='#5a7a57'
+              />
+
+              <View style={styles.authModeRow}>
+                {[
+                  { id: 'farmer', label: 'Farmer (Owner)' },
+                  { id: 'seeker', label: 'Seeker (Renter)' },
+                ].map((entry) => (
+                  <TouchableOpacity
+                    key={entry.id}
+                    style={[styles.authModeButton, styles.authModeButtonFlex, role === entry.id ? styles.authModeButtonActive : null]}
+                    onPress={() => setRole(entry.id)}
+                  >
+                    <Text style={[styles.authModeText, role === entry.id ? styles.authModeTextActive : null]}>
+                      {entry.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
           ) : null}
 
           {feedback ? (
@@ -117,8 +150,9 @@ export default function AuthModal({ visible, onClose, onSignIn, onCreateAccount 
             </Text>
           </TouchableOpacity>
 
-          <Text style={styles.subText}>Demo user login: <Text style={styles.valueText}>254722000000</Text></Text>
-          <Text style={styles.subText}>Demo admin login: <Text style={styles.valueText}>0745362181</Text></Text>
+          <Text style={styles.subText}>Admin login: <Text style={styles.valueText}>admin / admin123</Text></Text>
+          <Text style={styles.subText}>Farmer login: <Text style={styles.valueText}>farmer1 / farmer123</Text></Text>
+          <Text style={styles.subText}>Seeker login: <Text style={styles.valueText}>seeker1 / seeker123</Text></Text>
         </View>
       </View>
     </Modal>

@@ -5,7 +5,15 @@ import { appStyles as styles } from '../styles/appStyles';
 import ScreenHeader from '../components/ScreenHeader';
 import { stars } from '../utils/format';
 
-export default function ListingsScreen({ activeFilter, setActiveFilter, filteredListings, onOpenBooking, selectedCounty, selectedProvince }) {
+export default function ListingsScreen({
+  activeFilter,
+  setActiveFilter,
+  filteredListings,
+  onOpenBooking,
+  onOpenListingDetails,
+  selectedCounty,
+  selectedProvince,
+}) {
   const filters = [
     { id: 'all', label: 'All Resources' },
     { id: 'fertilizers', label: '🧪 Fertilizers' },
@@ -42,7 +50,8 @@ export default function ListingsScreen({ activeFilter, setActiveFilter, filtered
       ) : null}
 
       {filteredListings.map((item) => (
-        <TouchableOpacity key={item.id} style={styles.card} onPress={() => onOpenBooking(item)}>
+        <View key={item.id} style={styles.card}>
+          <TouchableOpacity onPress={() => onOpenListingDetails?.(item)}>
           <View style={styles.rowGap12}>
             <RemoteImage uri={item.image} style={styles.itemIconWrap} resizeMode='cover' />
             <View style={styles.flex1}>
@@ -58,7 +67,16 @@ export default function ListingsScreen({ activeFilter, setActiveFilter, filtered
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+          <View style={styles.profileButtonRow}>
+            <TouchableOpacity style={styles.btnOutlineInline} onPress={() => onOpenListingDetails?.(item)}>
+              <Text style={styles.btnOutlineText}>View Details</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.btnPrimaryInline} onPress={() => onOpenBooking(item)}>
+              <Text style={styles.btnPrimaryText}>Book Now</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       ))}
     </ScrollView>
   );
